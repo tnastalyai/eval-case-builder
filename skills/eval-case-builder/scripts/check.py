@@ -3,8 +3,8 @@
 Usage: check.py <dir> [--prompt FILE ...]
 
 <dir> is the .eval-cases folder of a project. Prints every problem found and
-exits 1, or prints one OK line and exits 0. The rules are in the
-check() function below.
+exits 1, or prints one OK line and exits 0. The rules are the
+functions below, one group of findings each.
 
 Standard library only. No network, no model calls.
 """
