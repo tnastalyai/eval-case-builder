@@ -35,9 +35,11 @@ One folder at the project root, `.eval-cases/`. The project's own case files nev
 Two commands do all the counting. Both are in the `scripts/` folder next to this file, and both call the adapter themselves, so the numbers are never stale:
 
 ```bash
-python3 <this skill's folder>/scripts/report.py .eval-cases [--prompt PATH_TO_PROMPT_FILE]
-python3 <this skill's folder>/scripts/check.py  .eval-cases [--prompt PATH_TO_PROMPT_FILE]
+python3 SKILL_DIR/scripts/report.py .eval-cases [--prompt PATH_TO_PROMPT_FILE]
+python3 SKILL_DIR/scripts/check.py  .eval-cases [--prompt PATH_TO_PROMPT_FILE]
 ```
+
+Run them from the project root. `SKILL_DIR` is the folder that holds this file.
 
 Read `references/formats.md` before writing the adapter or any file in `.eval-cases/`. It has the exact schemas.
 
@@ -69,7 +71,8 @@ Take them from observed failures first, then from fields the cases already have 
 **Tag the cases.** For each existing case set its tags in the registry. Reuse the project's own fields where they map directly. Then settle two things with the user in one short exchange:
 
 - the tags you assigned by judgement, because every number depends on them;
-- the similar pairs from the report: which are deliberate (record them as `pairs`), which are accidental copies, and for conflicts, which label is right.
+- the similar pairs from the report: which are deliberate (record them as `pairs`), which are accidental copies, and for conflicts, which label is right;
+- existing cases that repeat an example from the prompt: replace the case or change the prompt's example.
 
 Also ask how the existing expected answers were produced, and set `origin`.
 
@@ -88,7 +91,7 @@ For each case:
 
 Several cases per failure mode are better than one. A single case cannot tell a real fix from luck.
 
-Then run `check.py`. It loads the staged cases with the project's own loader, and fails if a staged case is a near-copy of another case, repeats an example from the prompt, or has an incomplete registry row. Fix or drop what it reports. A case the project cannot load is not a case.
+Then run `check.py`. It loads the staged cases with the project's own loader, and fails if a staged case is a near-copy of another case, repeats an example from the prompt, or has a registry row without a source (and, once dimensions exist, without tags). Fix or drop what it reports. A case the project cannot load is not a case.
 
 ## Step 4: Confirm
 
@@ -105,6 +108,16 @@ Run `report.py` once more, so the user leaves with the current picture.
 ## What the report must not claim
 
 A hand-picked case set is a robustness set. Its pass rate does not estimate quality in production, so the report shows no quality figure. It states one narrower thing: how large a difference between two versions of the feature this many independent cases can detect.
+
+## When the user is not there to answer
+
+Steps 2 and 4 need a person. If the user is away, do Step 1 in full, then go only this far:
+
+- Look for recorded failures yourself (issue files, logs, a changelog). If there are none, say that everything you propose is synthetic.
+- Put the proposed dimensions in your message as a table. Do not write `dimensions.json`; an unapproved file would make every gap count look agreed.
+- You may stage a handful of cases for gaps that are obvious without dimensions (a behaviour in the output schema that no case expects). Leave their tags empty and start each `note` with "Provisional:".
+- Do not stage a case whose expected result needs a product decision. List the question instead.
+- End with the confirmation blocks from `references/confirming.md` and the list of what is waiting for the user. Confirm nothing.
 
 ## When the project has no cases at all
 

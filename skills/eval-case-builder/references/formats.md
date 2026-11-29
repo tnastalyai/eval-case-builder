@@ -26,6 +26,7 @@ Rules:
 - `export` prints every case of the real set, then every case in `.eval-cases/staging/` with `"staged": true`.
 - `check` loads the staged cases with the project's own loader, schema validation or test collection. Staged cases usually reuse fixtures (documents, images) that live in the real set, so a loader pointed at the staging folder alone will fail. Build a temporary copy of the real set, add the staged files, and load that. If the project has no loader, parse every staged file and report the ones that fail. Do not invent a stricter check than the project has.
 - Standard library only, unless the project's own parser is needed to read its format. In that case import the project's code.
+- Set `sys.dont_write_bytecode = True` before importing project code, so the adapter leaves no `__pycache__` folders in the project.
 - Keep it short. Past about 80 lines it is doing too much.
 
 ## Case rows
@@ -48,10 +49,10 @@ What `export` prints, one per case:
 | `id` | Unique within the project. Use the project's own id if it has one, otherwise the file path. |
 | `path` | Path from the project root to the file that holds the case. |
 | `input` | The text that varies from case to case and reaches the model: the user message, the question, the report. Similarity between cases is computed on this. |
-| `expected` | One line a person can read: what a correct result looks like. Summarise structured expectations. |
+| `expected` | One line a person can read: what a correct result looks like. Summarise structured expectations. If the line starts with a short label and a colon (`ok: cause mentions flow`), the report shows the label as a tag in front of the rest, so use that form only for the main status or class. |
 | `input_fields` | Other per-case values that change what the model sees: a device model, a language, attached documents or images. Flat: strings, numbers and lists of strings. Export what the model sees, not how much of it: the image paths and the record ids (with a digest of the record when ids repeat with other text), not their counts. Two cases with the same text and different photos must differ here. Sort lists whose order means nothing, because lists are compared in order. |
 | `expected_fields` | Per-case values that state the expected result in machine-readable form: a status, a label, a class, the expected cause. Flat. Include everything that makes one expected result differ from another, or two contradicting labels look like a duplicate. |
-| `category` | The project's own grouping of the case, or `null`. Used to group the report. |
+| `category` | The project's own grouping of the case, or `null`. Do not invent one from another field; without categories the report groups cases by expected behaviour once dimensions exist. Used to group the report. |
 | `staged` | `true` for cases in `.eval-cases/staging/`. |
 
 The split between `input_fields` and `expected_fields` is what lets the scripts tell three situations apart when two cases have similar `input`:
@@ -80,7 +81,7 @@ One row per case, including proposed and rejected ones. This is the only place w
 |---|---|---|
 | `status` | `existing`, `proposed`, `confirmed`, `rejected` | `existing`: in the set before this skill ran. `proposed`: in staging. `confirmed`: a person confirmed the expected result and its source. |
 | `origin` | `human`, `model`, `production`, `unknown` | Who or what wrote the case. `production` means the input is a real one. |
-| `tags` | per dimension, one value id or a list of them | The cells this case sits in. Empty until `dimensions.json` exists; a proposed or confirmed case needs a tag for every dimension. Use a list only when the case really contains two situations at once (a report with two problems, each with different evidence). Entry 1 of every list then describes the first situation, entry 2 the second, so all lists of one case have the same length; a single value applies to every situation. `{"evidence": ["manual", "none"], "fault": ["code", "symptom"]}` counts in the cells manual × code and none × symptom, not in manual × symptom. If most cases need a list, the dimension is wrong. |
+| `tags` | per dimension, one value id or a list of them | The cells this case sits in. Empty until `dimensions.json` exists. Once it exists, a proposed or confirmed case needs a tag for every dimension. Use a list only when the case really contains two situations at once (a report with two problems, each with different evidence). Entry 1 of every list then describes the first situation, entry 2 the second, so all lists of one case have the same length; a single value applies to every situation. `{"evidence": ["manual", "none"], "fault": ["code", "symptom"]}` counts in the cells manual × code and none × symptom, not in manual × symptom. If most cases need a list, the dimension is wrong. |
 | `pairs` | list of `{id, kind}` | Deliberate relations to other cases. `kind` is `bounding` (same situation, opposite expected behaviour) or `variant` (same input, one input field changed on purpose). Record each relation on both cases. Declared pairs are not reported as duplicates, so `check.py` holds them to their definition: a bounding pair must differ in `expected_fields`, a variant pair in `input_fields`. |
 | `expected_source` | string or `null` | Where the expected result comes from: document and page with the quoted words, record id, rule, or "decision by <name>". |
 | `confirmed_by`, `confirmed_on` | name, ISO date | Set only when a person confirms. Required for `status: "confirmed"`. The name is a person's: a value with a word such as "model", "claude", "assistant", "agent", "gpt" or "bot" in it is rejected and not counted as confirmed. The date is written `2026-11-29`. |
@@ -135,4 +136,4 @@ Rules:
 
 ## Staging folder
 
-`.eval-cases/staging/` mirrors the layout of the real case set, so a confirmed case moves with a plain file move. New fixtures that a staged case needs go under `staging/` in the same relative place. Commit the staging folder (keep it out of `.gitignore`), so that proposed cases can be reviewed in a pull request.
+`.eval-cases/staging/` mirrors the layout of the real case set, so a confirmed case moves with a plain file move. When the project keeps all cases in one file (a JSONL file, one test module), stage a file of the same name that holds only the new cases: confirming a case then means moving its entry into the real file, rejecting it means deleting its entry, and `check` loads the real entries plus the staged ones. New fixtures that a staged case needs go under `staging/` in the same relative place. Commit the staging folder (keep it out of `.gitignore`), so that proposed cases can be reviewed in a pull request.

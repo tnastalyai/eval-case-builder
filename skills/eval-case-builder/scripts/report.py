@@ -15,7 +15,8 @@ import sys
 from html import escape
 from pathlib import Path
 
-import caselib
+sys.dont_write_bytecode = True
+import caselib  # noqa: E402
 
 DISCORDANT = 0.2  # assumed share of cases on which two versions disagree
 POWER = 0.8

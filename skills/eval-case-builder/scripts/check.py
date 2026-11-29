@@ -3,8 +3,8 @@
 Usage: check.py <dir> [--prompt FILE ...]
 
 <dir> is the .eval-cases folder of a project. Prints every problem found and
-exits 1, or prints one OK line and exits 0. The rules are listed in
-docs/design.md under "check.py".
+exits 1, or prints one OK line and exits 0. The rules are in the
+check() function below.
 
 Standard library only. No network, no model calls.
 """
@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+sys.dont_write_bytecode = True
 import caselib  # noqa: E402
 
 

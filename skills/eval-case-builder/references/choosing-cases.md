@@ -75,4 +75,4 @@ Give the user the number from the report instead of a rule of thumb, and say wha
 
 ## Sources
 
-The method follows published guidance and adapts it to case writing: Hamel Husain and Shreya Shankar's evals FAQ and talks (start from error analysis, about thirty traces to saturation, dimensions for synthetic inputs), Anthropic's "Demystifying evals for AI agents" (test both where a behaviour should and should not occur), Eugene Yan's eval process notes, Evidently AI's material on test datasets, and the CheckList paper (capability by test type). The README links each one.
+The method follows published guidance and adapts it to case writing: Hamel Husain and Shreya Shankar's evals FAQ and talks (start from error analysis, about thirty traces to saturation, dimensions for synthetic inputs), Anthropic's "Demystifying evals for AI agents" (test both where a behaviour should and should not occur), Eugene Yan's eval process notes, Evidently AI's material on test datasets, and the CheckList paper (capability by test type). The skill's repository lists each one with links.
