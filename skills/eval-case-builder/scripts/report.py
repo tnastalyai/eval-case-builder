@@ -107,6 +107,7 @@ def build(dir, prompt_paths=(), threshold=caselib.THRESHOLD):
     """
     cases = caselib.load_cases(dir)
     registry = caselib.load_registry(dir)
+    known = {case["id"] for case in cases}
     dimensions = caselib.load_dimensions(dir)
     prompts = [caselib.read_text(path, "prompt file") for path in prompt_paths]
     real = [case for case in cases if not case["staged"]]
@@ -162,6 +163,11 @@ def build(dir, prompt_paths=(), threshold=caselib.THRESHOLD):
         "gaps": gaps,
         "similar": {
             "pairs": pairs,
+            "declared": [
+                {**pair, "score": next((p["score"] for p in pairs
+                                        if {p["a"], p["b"]} == {pair["a"], pair["b"]}), None)}
+                for pair in caselib.declared_pairs(registry)
+                if pair["a"] in known and pair["b"] in known],
             "counts": {name: sum(pair["class"] == name for pair in pairs)
                        for name in SIMILAR_ORDER + ("declared",)},
         },
@@ -446,7 +452,8 @@ def pair_table(pairs, with_expected=False, with_kind=False):
         if with_expected:
             a += '<span class="note">' + escape(pair["expected_a"]) + "</span>"
             b += '<span class="note">' + escape(pair["expected_b"]) + "</span>"
-        cells = f'<td class="id">{a}</td><td class="id">{b}</td><td>{pair["score"]:.2f}</td>'
+        score = "below threshold" if pair["score"] is None else f'{pair["score"]:.2f}'
+        cells = f'<td class="id">{a}</td><td class="id">{b}</td><td>{score}</td>'
         if with_kind:
             cells += "<td>" + escape(pair["kind"] or "") + "</td>"
         rows.append(f"<tr>{cells}</tr>")
@@ -493,11 +500,12 @@ def render_similar(data):
                 f'<td>{entry["words"]}</td><td>{escape(one_line(entry["text"]))}</td></tr>'
                 for entry in reuse]
         out.append(table(["Case", "Prompt file", "Words", "Shared text"], rows))
-    declared = [pair for pair in pairs if pair["class"] == "declared"]
+    declared = data["similar"]["declared"]
     if declared:
-        out.append(f"<h3>Similar pairs declared in the registry ({len(declared)})</h3>"
-                   '<p class="muted">Recorded in the registry as deliberate, listed for reference. '
-                   "Declared pairs that score below the threshold are not listed.</p>")
+        out.append(f"<h3>Pairs declared in the registry ({len(declared)})</h3>"
+                   '<p class="muted">Recorded in the registry as deliberate: bounding (opposite '
+                   "result), variant (one input field changed) or invariant (same result despite a "
+                   "change).</p>")
         out.append(pair_table(declared, with_kind=True))
     return "".join(out)
 

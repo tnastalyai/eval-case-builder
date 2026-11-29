@@ -77,6 +77,8 @@ The gate before confirmation. Exit code 1 on any failure:
 - `confirmed_by` is empty or contains a word that names a model ("model", "claude", "assistant", "agent", "gpt", "bot" and similar, as in "Claude Fable 5.2" or "the model"), or is "ai" alone; `confirmed_on` is not a date like `2026-11-29`;
 - an entry in `pairs` points at a missing case or is not recorded on both cases with the same `kind`;
 - a `bounding` pair has equal expected fields, or a `variant` pair has equal input fields;
+- an `invariant` pair has different expected fields, or an unchanged input;
+- a proposed case quotes, in `expected_source`, a passage of four or more words that is in no source text (only when the adapter has a `sources` command);
 - a staged case has a status other than `proposed`, or a proposed case has no `expected_source`;
 - a case in the real set has status `proposed` or `rejected`.
 

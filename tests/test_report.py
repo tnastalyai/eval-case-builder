@@ -116,7 +116,7 @@ class WithDimensions(ReportCase):
             "No evidence means the feature must abstain",
             "c-prompt: no tag for evidence",
             "unknown value telepathy",
-            "Conflicts (1)", "Duplicates (1)", "Undeclared variants (1)", "Similar pairs declared in the registry (2)",
+            "Conflicts (1)", "Duplicates (1)", "Undeclared variants (1)", "Pairs declared in the registry (2)",
             "0.94",
             "Not checked: no prompt file was given",
             "7 independent cases are too few to detect even the largest possible difference in pass rate "
@@ -139,7 +139,7 @@ class WithDimensions(ReportCase):
         places = [page.index(heading) for heading in (
             "<h1>", "<h2>Cases by category", "<h2>Gaps", "<h2>Similar cases",
             "<h3>Conflicts", "<h3>Duplicates", "<h3>Undeclared variants", "<h3>Prompt examples",
-            "<h3>Similar pairs declared", "<h2>What this set can tell you")]
+            "<h3>Pairs declared", "<h2>What this set can tell you")]
         self.assertEqual(places, sorted(places))
 
     def test_self_contained(self):

@@ -14,17 +14,19 @@ Everything lives in `.eval-cases/` at the project root. JSON Lines files hold on
 
 Case files differ in every project (TOML, YAML, JSONL, pytest parameters, database rows). The bundled scripts read one neutral shape, so each project gets a small adapter that you write once. It is the only project-specific code.
 
-`.eval-cases/adapter.py` supports two commands. The bundled scripts call them; you rarely run them by hand.
+`.eval-cases/adapter.py` supports two commands, and a third that is optional. The bundled scripts call them; you rarely run them by hand.
 
 ```bash
 python3 .eval-cases/adapter.py export   # prints one case row per line to stdout
 python3 .eval-cases/adapter.py check    # exits non-zero if the project cannot load the staged cases
+python3 .eval-cases/adapter.py sources  # optional: prints {"id", "text"} per source document
 ```
 
 Rules:
 
 - `export` prints every case of the real set, then every case in `.eval-cases/staging/` with `"staged": true`.
 - `check` loads the staged cases with the project's own loader, schema validation or test collection. Staged cases usually reuse fixtures (documents, images) that live in the real set, so a loader pointed at the staging folder alone will fail. Build a temporary copy of the real set, add the staged files, and load that. If the project has no loader, parse every staged file and report the ones that fail. Do not invent a stricter check than the project has.
+- `sources` prints the texts that expected results are derived from (manual pages, records, the spec), one JSON object per line. When it exists, `check.py` verifies that every passage of four or more words quoted in a proposed case's `expected_source` occurs in one of them, in a prompt file or in a case input. Leave the command out when the project has no such texts; an unknown command must exit non-zero.
 - Standard library only, unless the project's own parser is needed to read its format. In that case import the project's code.
 - Set `sys.dont_write_bytecode = True` before importing project code, so the adapter leaves no `__pycache__` folders in the project.
 - Keep it short. Past about 80 lines it is doing too much.
@@ -82,7 +84,7 @@ One row per case, including proposed and rejected ones. This is the only place w
 | `status` | `existing`, `proposed`, `confirmed`, `rejected` | `existing`: in the set before this skill ran. `proposed`: in staging. `confirmed`: a person confirmed the expected result and its source. |
 | `origin` | `human`, `model`, `production`, `unknown` | Who or what wrote the case. `production` means the input is a real one. |
 | `tags` | per dimension, one value id or a list of them | The cells this case sits in. Empty until `dimensions.json` exists. Once it exists, a proposed or confirmed case needs a tag for every dimension. Use a list only when the case really contains two situations at once (a report with two problems, each with different evidence). Entry 1 of every list then describes the first situation, entry 2 the second, so all lists of one case have the same length; a single value applies to every situation. `{"evidence": ["manual", "none"], "fault": ["code", "symptom"]}` counts in the cells manual × code and none × symptom, not in manual × symptom. If most cases need a list, the dimension is wrong. |
-| `pairs` | list of `{id, kind}` | Deliberate relations to other cases. `kind` is `bounding` (same situation, opposite expected behaviour) or `variant` (same input, one input field changed on purpose). Record each relation on both cases. Declared pairs are not reported as duplicates, so `check.py` holds them to their definition: a bounding pair must differ in `expected_fields`, a variant pair in `input_fields`. |
+| `pairs` | list of `{id, kind}` | Deliberate relations to other cases. `kind` is `bounding` (same situation, opposite expected behaviour), `variant` (same input, one input field changed on purpose) or `invariant` (the input was changed in a way that must not change the result, such as an injected instruction or added noise; `check.py` requires equal `expected_fields`). Record each relation on both cases. Declared pairs are not reported as duplicates, so `check.py` holds them to their definition: a bounding pair must differ in `expected_fields`, a variant pair in `input_fields`. |
 | `expected_source` | string or `null` | Where the expected result comes from: document and page with the quoted words, record id, rule, or "decision by <name>". |
 | `confirmed_by`, `confirmed_on` | name, ISO date | Set only when a person confirms. Required for `status: "confirmed"`. The name is a person's: a value with a word such as "model", "claude", "assistant", "agent", "gpt" or "bot" in it is rejected and not counted as confirmed. The date is written `2026-11-29`. |
 | `note` | string | The failure or gap a proposed case was written for, the reason for a rejection, or anything the next reader needs. |

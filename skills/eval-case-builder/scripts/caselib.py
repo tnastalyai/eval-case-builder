@@ -25,7 +25,7 @@ from statistics import NormalDist
 
 STATUSES = ("existing", "proposed", "confirmed", "rejected")
 ORIGINS = ("human", "model", "production", "unknown")
-PAIR_KINDS = ("bounding", "variant")
+PAIR_KINDS = ("bounding", "variant", "invariant")
 NO_CATEGORY = ""  # key used in category counts for cases whose category is null
 # The allowed entries of "basis" in dimensions.json. The first two are evidence
 # of what really happens; dimensions without either are hypotheses.
@@ -192,7 +192,7 @@ def load_registry(dir):
         for pair in row["pairs"]:
             if (not isinstance(pair, dict) or not isinstance(pair.get("id"), str)
                     or pair.get("kind") not in PAIR_KINDS):
-                raise CaseError(f"{where}: each pair needs an 'id' and a 'kind' of {' or '.join(PAIR_KINDS)}")
+                raise CaseError(f"{where}: each pair needs an 'id' and a 'kind' of {', '.join(PAIR_KINDS)}")
         for key in ("expected_source", "confirmed_by", "confirmed_on"):
             _optional_text(row, key, where)
         if not isinstance(row["note"], str):
@@ -794,3 +794,53 @@ def wilson_interval(successes, n, alpha=0.05):
     half = z * math.sqrt(share * (1 - share) / n + z * z / (4 * n * n))
     scale = 1 + z * z / n
     return (max(0.0, (centre - half) / scale), min(1.0, (centre + half) / scale))
+
+
+def declared_pairs(registry):
+    """Every pair the registry declares, as a list of {"a", "b", "kind"} sorted by id."""
+    return [{"a": a, "b": b, "kind": kind}
+            for (a, b), kind in sorted((tuple(sorted(key)), kind) for key, kind in _declared(registry).items())]
+
+
+def load_sources(dir):
+    """Texts that expected results are derived from, or None.
+
+    Runs "<dir>/adapter.py sources" in the project root. The command is
+    optional: an adapter that does not know it exits non-zero, and this
+    returns None. Otherwise returns a list of {"id", "text"}.
+    """
+    dir = Path(dir).resolve()
+    done = subprocess.run([sys.executable, str(dir / "adapter.py"), "sources"], cwd=dir.parent,
+                          capture_output=True)
+    if done.returncode != 0:
+        return None
+    sources = []
+    try:
+        for number, line in enumerate(done.stdout.decode("utf-8").splitlines(), 1):
+            if line.strip():
+                row = json.loads(line)
+                sources.append({"id": str(row["id"]), "text": str(row["text"])})
+    except (UnicodeDecodeError, ValueError, KeyError, TypeError):
+        raise CaseError(f"adapter.py sources: line {number} is not a JSON object with 'id' and 'text'") from None
+    return sources
+
+
+def _squash(text):
+    return " ".join(unicodedata.normalize("NFC", text).casefold().split())
+
+
+def missing_quotes(text, haystacks, min_words=4):
+    """Quoted passages in text (in straight or curly double quotes, at least
+    min_words words) that occur in none of the haystacks. Whitespace and case
+    are ignored; a quote cut with "..." or "…" is checked piece by piece."""
+    hay = [_squash(h) for h in haystacks]
+    missing = []
+    for quote in re.findall(r'"([^"]+)"|“([^”]+)”', text or ""):
+        quote = quote[0] or quote[1]
+        if len(quote.split()) < min_words:
+            continue
+        pieces = [_squash(piece) for piece in re.split(r"\.\.\.|…", quote)]
+        pieces = [piece.strip(" .,;:") for piece in pieces if len(piece.split()) >= 2]
+        if any(not any(piece in h for h in hay) for piece in pieces):
+            missing.append(quote)
+    return missing

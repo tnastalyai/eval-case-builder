@@ -116,7 +116,8 @@ def registry_rows(cases, registry):
 def pair_rules(cases, registry):
     """Findings for pairs that point nowhere, are not recorded on both cases,
     or do not fit their kind: a bounding pair expects different results, a
-    variant pair differs in an input field."""
+    variant pair differs in an input field, an invariant pair expects the
+    same result for a changed input."""
     ids = {case["id"]: case for case in cases}
     found, mismatched, seen = [], set(), set()
     for id, row in registry.items():
@@ -142,9 +143,30 @@ def pair_rules(cases, registry):
             if kind == "bounding" and ids[id]["expected_fields"] == ids[other]["expected_fields"]:
                 found.append(f"{id}: bounding pair with {other!r} has the same expected fields; "
                              "a bounding pair expects the opposite behaviour")
+            if kind == "invariant" and ids[id]["expected_fields"] != ids[other]["expected_fields"]:
+                found.append(f"{id}: invariant pair with {other!r} has different expected fields; "
+                             "an invariant pair expects the same result despite a change in the input")
+            if kind == "invariant" and (ids[id]["input"], ids[id]["input_fields"]) == (
+                    ids[other]["input"], ids[other]["input_fields"]):
+                found.append(f"{id}: invariant pair with {other!r} has the same input; nothing was changed")
             if kind == "variant" and ids[id]["input_fields"] == ids[other]["input_fields"]:
                 found.append(f"{id}: variant pair with {other!r} has the same input fields; "
                              "a variant changes one input field")
+    return found
+
+
+def quote_rules(cases, registry, sources, prompts):
+    """Findings for proposed cases whose expected_source quotes words that are
+    in no source text, prompt file or case input. Skipped (no findings) when
+    the adapter has no "sources" command."""
+    if sources is None:
+        return []
+    haystacks = [s["text"] for s in sources] + [text for _, text in prompts] + [c["input"] for c in cases]
+    found = []
+    for id, row in registry.items():
+        if row["status"] == "proposed":
+            for quote in caselib.missing_quotes(row["expected_source"], haystacks):
+                found.append(f"{id}: expected_source quotes words found in no source: \"{quote}\"")
     return found
 
 
@@ -188,6 +210,7 @@ def check(dir, prompt_paths=()):
         + registry_rows(cases, registry)
         + tag_rules(cases, registry, dimensions)
         + pair_rules(cases, registry)
+        + quote_rules(cases, registry, caselib.load_sources(dir), prompts)
     )
 
 
