@@ -1,0 +1,56 @@
+{
+  "feature": "triage",
+  "dimensions": [
+    {
+      "name": "expected",
+      "role": "behaviour",
+      "question": "What should the feature do with this input?",
+      "values": [
+        {
+          "id": "answer",
+          "description": "Names a cause backed by evidence"
+        },
+        {
+          "id": "abstain",
+          "description": "Says the evidence is not enough",
+          "negative": true
+        }
+      ]
+    },
+    {
+      "name": "evidence",
+      "role": "input",
+      "question": "Where is the deciding evidence?",
+      "values": [
+        {
+          "id": "manual",
+          "description": "On a manual page"
+        },
+        {
+          "id": "history",
+          "description": "In a service record"
+        },
+        {
+          "id": "none",
+          "description": "Nowhere in what was supplied"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "cell": {
+        "expected": "answer",
+        "evidence": "none"
+      },
+      "reason": "No evidence means the feature must abstain"
+    }
+  ],
+  "basis": [
+    "observed failures",
+    "output schema"
+  ],
+  "approved_by": "Ada Example",
+  "approved_on": "2026-11-29",
+  "tags_checked_by": null
+}

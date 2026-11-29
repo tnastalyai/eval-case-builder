@@ -1,0 +1,8 @@
+{
+  "id": "c-noise-nomanual",
+  "report": "The outdoor unit makes a loud rattling noise when the compressor starts and the service manual is missing",
+  "model": null,
+  "status": "no_data",
+  "category": "noise",
+  "expected_note": "not enough data: no manual supplied"
+}

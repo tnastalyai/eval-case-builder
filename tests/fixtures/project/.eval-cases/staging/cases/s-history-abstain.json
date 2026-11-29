@@ -1,0 +1,8 @@
+{
+  "id": "s-history-abstain",
+  "report": "The service record mentions a pump replacement but the customer now reports a smell of burning plastic",
+  "model": null,
+  "status": "no_data",
+  "category": "leak",
+  "expected_note": "not enough data: the record does not cover this fault"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "c-leak-conflict",
+  "report": "There is water under the indoor unit every morning and the pressure gauge drops to almost zero overnight again",
+  "model": null,
+  "status": "no_data",
+  "category": "leak",
+  "expected_note": "not enough data"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "c-two",
+  "report": "Two problems at once: the thermostat resets itself at night, and last winter the same valve was replaced twice",
+  "model": null,
+  "status": "ok",
+  "category": "multi",
+  "expected_note": "ok: two causes, manual p.30 and service record 7"
+}

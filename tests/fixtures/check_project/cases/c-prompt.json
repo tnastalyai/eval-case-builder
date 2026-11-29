@@ -1,0 +1,8 @@
+{
+  "id": "c-prompt",
+  "report": "The boiler shuts down after ten minutes of heating and shows a flashing red light on the front panel",
+  "model": null,
+  "status": "ok",
+  "category": "shutdown",
+  "expected_note": "ok: names overheating protection"
+}

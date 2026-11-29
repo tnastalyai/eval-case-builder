@@ -1,0 +1,8 @@
+{
+  "id": "c-a12-model",
+  "report": "Heat pump installed in September and since yesterday the radiators are cold while the display keeps showing code A12",
+  "model": "AW90",
+  "status": "ok",
+  "category": "code",
+  "expected_note": "ok: names low flow for the AW90"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "c-leak",
+  "report": "There is water under the indoor unit every morning and the pressure gauge drops to almost zero overnight",
+  "model": null,
+  "status": "ok",
+  "category": "leak",
+  "expected_note": "ok: names the expansion vessel, cites service record 3"
+}

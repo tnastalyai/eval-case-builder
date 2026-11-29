@@ -1,0 +1,8 @@
+{
+  "id": "c-noise",
+  "report": "The outdoor unit makes a loud rattling noise when the compressor starts and the service manual is attached",
+  "model": null,
+  "status": "ok",
+  "category": "noise",
+  "expected_note": "ok: names loose fan cover, cites manual p.22"
+}
